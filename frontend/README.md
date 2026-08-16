@@ -1,31 +1,31 @@
 # frontend
 
-UI Streamlit satu file untuk WarungVision. Hanya dua alur interaksi: pindai produk dan
-daftarkan produk baru ke katalog. Tidak ada dashboard, riwayat, atau halaman tambahan.
+Single-file Streamlit UI for WarungVision. Only two interaction flows: scan products and
+register a new product into the catalog. No dashboard, no history page, no extra screens.
 
-## Isi
+## Contents
 
 ```
-streamlit_app.py   satu file UI, dua tab
+streamlit_app.py   single UI file, two tabs
 Dockerfile
 requirements.txt
 ```
 
-## Tab "Pindai Produk"
+## "Pindai Produk" tab (scan products)
 
-Unggah/ambil foto rak atau produk, kirim ke `POST /recognize` di backend, tampilkan hasil
-sebagai tabel: nama produk, tingkat kepercayaan, status dikenali/belum.
+Upload/take a photo of a shelf or product, send it to the backend's `POST /recognize`,
+display the result as a table: product name, confidence, recognized/unrecognized status.
 
-## Tab "Daftarkan Produk Baru"
+## "Daftarkan Produk Baru" tab (register a new product)
 
-Isi nama produk, unggah satu foto produk tunggal, kirim ke `POST /onboard`. Produk langsung
-tersedia untuk pencarian berikutnya tanpa training ulang model.
+Enter a product name, upload a single product photo, send it to `POST /onboard`. The
+product becomes searchable immediately, no model retraining needed.
 
-## Konfigurasi
+## Configuration
 
-`API_URL` (environment variable, lihat `docker-compose.yml` di root repo) menunjuk ke alamat
-backend. Default: `http://backend:8000` saat dijalankan lewat Docker Compose.
+`API_URL` (environment variable, see `docker-compose.yml` at the repo root) points to the
+backend address. Default: `http://backend:8000` when run through Docker Compose.
 
-## Menjalankan
+## Running
 
-Lewat `docker compose up --build` dari root repo, lalu buka `http://localhost:8501`.
+Via `docker compose up --build` from the repo root, then open `http://localhost:8501`.

@@ -1,46 +1,48 @@
 # backend
 
-Layanan FastAPI untuk WarungVision. Pemrosesan sinkron sepenuhnya: satu request masuk, satu
-response keluar, tanpa antrean atau proses latar belakang.
+FastAPI service for WarungVision. Fully synchronous processing: one request in, one
+response out, no queue or background process.
 
-## Isi
+## Contents
 
 ```
 app/
-  main.py       endpoint POST /recognize, POST /onboard, GET /health
-  detector.py   deteksi kotak produk (YOLOv8, class-agnostic, fine-tuned SKU-110K)
-  embedder.py   ubah crop produk jadi vektor embedding (CLIP/DINOv2, fine-tuned RPC)
-  catalog.py    galeri vektor lokal (numpy + JSON), pencarian cosine similarity
-  schemas.py    model request/response Pydantic
+  main.py       POST /recognize, POST /onboard, GET /health endpoints
+  detector.py   product bounding-box detection (YOLOv8, class-agnostic, fine-tuned on SKU-110K)
+  embedder.py   turns a product crop into an embedding vector (CLIP/DINOv2, fine-tuned on RPC)
+  catalog.py    local vector gallery (numpy + JSON), cosine-similarity search
+  schemas.py    Pydantic request/response models
 Dockerfile
 requirements.txt
 ```
 
-## Alur `POST /recognize`
+## `POST /recognize` flow
 
-1. Terima foto dari frontend.
-2. `detector.detect_products()`: deteksi bounding box produk, hasilkan crop per box.
-3. `embedder.embed()`: ubah tiap crop jadi vektor embedding ternormalisasi.
-4. `catalog.search()`: cari tetangga terdekat di galeri, terapkan `SIMILARITY_THRESHOLD`.
-5. Kembalikan tabel hasil: nama produk (atau "Belum dikenal"), confidence, bbox.
+1. Receive a photo from the frontend.
+2. `detector.detect_products()`: detect product bounding boxes, produce one crop per box.
+3. `embedder.embed()`: turn each crop into a normalized embedding vector.
+4. `catalog.search()`: find the nearest neighbor in the gallery, apply `SIMILARITY_THRESHOLD`.
+5. Return the result table: product name (or "Belum dikenal" / "unrecognized"), confidence, bbox.
 
-`POST /onboard` mendaftarkan satu foto produk baru ke galeri tanpa training ulang model.
+`POST /onboard` registers a single new product photo into the gallery without retraining
+the model.
 
-## Konfigurasi
+## Configuration
 
-Semua path bobot model dan threshold diatur lewat environment variable (lihat
-`docker-compose.yml` di root repo), bukan hardcoded di kode:
+All model weight paths and thresholds are set through environment variables (see
+`docker-compose.yml` at the repo root), never hardcoded in the code:
 
 - `DETECTOR_WEIGHTS_PATH`, `DETECTOR_CONF_THRESHOLD`
 - `ENCODER_WEIGHTS_PATH`
 - `CATALOG_DIR`, `SIMILARITY_THRESHOLD`
 
-## Menjalankan
+## Running
 
-Lewat `docker compose up --build` dari root repo. Untuk development lokal tanpa Docker,
-bobot model harus tetap tersedia di path yang sama dengan environment variable di atas.
+Via `docker compose up --build` from the repo root. For local development without Docker,
+the model weights still need to be available at the same paths as the environment
+variables above.
 
-## Batasan yang sengaja dijaga
+## Deliberately-kept limitations
 
-Tidak ada otentikasi, tidak ada route tambahan di luar tiga endpoint di atas, tidak ada
-training loop di dalam container ini. Lihat `CLAUDE.md` di root repo untuk alasan lengkap.
+No authentication, no routes beyond the three endpoints above, no training loop inside
+this container. See `CLAUDE.md` at the repo root for the full rationale.

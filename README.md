@@ -1,54 +1,57 @@
 # WarungVision
 
-Digitalisasi inventaris warung/toko kelontong lewat foto kamera HP tanpa barcode.
-Kategori: Smart Commerce, AIC COMPFEST 18.
+Digitizing grocery store (warung) inventory from a phone camera photo, no barcodes involved.
+Category: Smart Commerce, AIC COMPFEST 18.
 
-## Arsitektur
+## Architecture
 
-Deteksi produk (YOLOv8, fine-tuned SKU-110K) → crop → embedding (encoder fine-tuned
-di RPC) → pencarian tetangga terdekat terhadap katalog vektor lokal milik toko.
-Produk baru cukup didaftarkan lewat satu foto (`/onboard`), tanpa training ulang.
+Product detection (YOLOv8, fine-tuned on SKU-110K) -> crop -> embedding (encoder fine-tuned
+on RPC) -> nearest-neighbor search against the store's own local vector catalog.
+A new product only needs to be registered through one photo (`POST /onboard`), no retraining
+required.
 
-Detail metodologi lengkap: lihat `docs/METODOLOGI.md`.
+This is a **Detection + Embedding Retrieval** system, not a closed-set classifier: the model
+never predicts from a fixed list of product classes, so a brand-new product can be recognized
+after a single onboarding photo. See `docs/METODOLOGI.md` for full methodology detail.
 
-## Menjalankan secara lokal
+## Running locally
 
-Prasyarat: Docker dan Docker Compose terpasang.
+Prerequisites: Docker and Docker Compose installed.
 
-1. Unduh bobot model hasil training dari Kaggle:
-   - `detector.pt` → letakkan di `models/detector.pt`
-   - folder `encoder/` (config + weights encoder) → letakkan di `models/encoder/`
+1. Download the model weights trained on Kaggle:
+   - `detector.pt` -> place at `models/detector.pt`
+   - `encoder/` folder (encoder config + weights) -> place at `models/encoder/`
 
-   _(Link download bobot model: [ISI DI SINI sebelum submit])_
+   _(Model weights download link: [FILL IN BEFORE SUBMISSION])_
 
-2. Jalankan:
+2. Run:
 
    ```bash
    docker compose up --build
    ```
 
-3. Buka:
+3. Open:
    - Frontend (Streamlit): http://localhost:8501
    - Backend API docs: http://localhost:8000/docs
 
-4. Alur pemakaian:
-   - Tab "Daftarkan Produk Baru" → foto 1 produk → beri nama → daftarkan ke katalog.
-   - Tab "Pindai Produk" → unggah foto rak/produk → lihat tabel hasil.
+4. Usage flow:
+   - "Daftarkan Produk Baru" tab -> photograph one product -> name it -> register it to the catalog.
+   - "Pindai Produk" tab -> upload a shelf/product photo -> view the result table.
 
-## Struktur Proyek
+## Project structure
 
 ```
-backend/    FastAPI, core inference sinkron
-frontend/   Streamlit, UI minimalis
-models/     bobot model (tidak di-commit ke git, lihat .gitignore)
-data/       galeri katalog lokal (persisted volume)
-docs/       dokumentasi metodologi
-notebooks/  notebook training Kaggle (referensi, tidak dijalankan oleh docker-compose)
+backend/    FastAPI service, synchronous core inference
+frontend/   Streamlit, minimal UI
+models/     model weights (not committed to git, see .gitignore; download separately)
+data/       local catalog gallery (persisted volume, per-store runtime state)
+docs/       methodology docs and competition reference material
+notebooks/  Kaggle training notebooks (reference only, not run by docker-compose)
 ```
 
-Setiap folder punya `README.md` sendiri yang menjelaskan isinya lebih detail.
+Each top-level folder has its own `README.md` with more detail on its contents.
 
-## Batasan MVP (sesuai Rulebook AIC COMPFEST 18)
+## MVP scope (per the AIC COMPFEST 18 rulebook)
 
-Repo ini sengaja tidak menyertakan dashboard analitik, sistem otentikasi, background
-jobs, atau auto-tuning model. Semua itu di luar ruang lingkup MVP tahap penyisihan.
+This repo deliberately excludes analytics dashboards, authentication, background jobs, and
+automatic model tuning. All of that is out of scope for the qualifying-round MVP.
