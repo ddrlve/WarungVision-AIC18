@@ -42,8 +42,8 @@ runs/
 
 # Claude agent settings & caches (kecuali direktori skills tim)
 .claude/*
-!.claude/skills/
-!.claude/skills/**
+.claude/skills/
+.claude/skills/**
 CLAUDE.md
 
 # ==========================================
