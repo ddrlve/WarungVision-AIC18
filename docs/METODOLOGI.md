@@ -1,0 +1,31 @@
+# Metodologi
+
+## 3.1 Strategi dan Alur Dataset
+
+Perumusan strategi dataset WarungVision didasari oleh satu keterbatasan mendasar: tidak tersedianya dataset produk kemasan lokal Indonesia yang terbuka dan cukup besar untuk melatih model pengenalan produk secara langsung. Sebagai respons terhadap keterbatasan ini, kami merancang strategi hibrida yang memisahkan dua sub-tugas visi komputer yang secara fundamental berbeda, yaitu deteksi keberadaan produk (*object detection*) dan pengenalan identitas produk (*product recognition*), dengan sumber data serta pendekatan pelatihan yang berbeda untuk masing-masing.
+
+### 3.1.1 Deteksi Objek Kemasan (Class-Agnostic Detection)
+
+Untuk tahap deteksi, sistem tidak dilatih untuk mengenali kelas produk tertentu, melainkan untuk mendeteksi keberadaan objek berupa kemasan produk secara generik. Pendekatan ini memungkinkan model generalisasi terhadap bentuk kemasan apa pun tanpa bergantung pada label kelas spesifik. Untuk keperluan ini, digunakan dataset publik **SKU-110K** (Goldman et al., CVPR 2019), yang terdiri atas 11.743 citra rak retail dengan lebih dari 1,7 juta anotasi *bounding box* pada skema kelas tunggal (*single-class*). Karakteristik dataset ini, yaitu objek yang tersusun rapat, bervariasi bentuk, dan diambil dari ribuan supermarket di berbagai negara, menjadikannya representasi yang relevan untuk melatih model deteksi yang tangguh terhadap variasi visual kemasan produk secara umum, meskipun tidak satu pun produk di dalamnya berasal dari pasar Indonesia. Model deteksi yang digunakan adalah arsitektur YOLOv8, yang di-*fine-tune* pada SKU-110K untuk tugas deteksi objek kelas tunggal ("produk").
+
+### 3.1.2 Pembelajaran Representasi Visual (Embedding Fine-Tuning)
+
+Tahap kedua bertujuan menghasilkan representasi vektor (*embedding*) yang mampu membedakan identitas produk secara halus (*fine-grained*), termasuk antar-varian dalam satu lini produk yang memiliki kemiripan visual tinggi. Alih-alih melatih pengklasifikasi tertutup (*closed-set classifier*) dengan jumlah kelas tetap, sebuah pendekatan yang secara struktural tidak dapat mengakomodasi produk baru tanpa pelatihan ulang, kami mengadopsi paradigma *metric learning*. Model *encoder* visual (backbone CLIP ViT-B/32 atau DINOv2-Small) di-*fine-tune* menggunakan *triplet loss*/ArcFace loss pada dataset **RPC (Retail Product Checkout)**, yang menyediakan 83.739 citra dari 200 kategori SKU dengan citra *exemplar* multi-sudut untuk setiap produk tunggal. Struktur data ini selaras dengan skenario penggunaan riil, yaitu satu foto pendaftaran per produk. Tujuan pelatihan ini bukan untuk mengklasifikasikan 200 kategori tersebut secara langsung, melainkan untuk membentuk ruang *embedding* di mana citra dari produk yang sama, meski berbeda sudut atau pencahayaan, memiliki jarak kosinus yang berdekatan, sementara produk berbeda saling menjauh. Sebagai perluasan opsional, dataset **RP2K** (2.000+ kategori, >350.000 citra, diambil langsung di rak toko nyata) dapat ditambahkan untuk memperkaya variasi visual dunia nyata, mengikuti prinsip *domain adaptation* bertahap.
+
+### 3.1.3 Katalog Lokal melalui Onboarding Pemilik Toko
+
+Untuk menjembatani kesenjangan antara domain data publik (mayoritas produk luar negeri) dan domain produk riil Indonesia, termasuk produk UMKM tanpa barcode, sistem tidak bergantung pada dataset klasifikasi berskala besar untuk produk lokal. Sebagai gantinya, diterapkan mekanisme **Catalog Retrieval**. Pemilik toko melakukan proses *onboarding* satu kali dengan memotret setiap produk yang dijual menggunakan kamera ponsel. Setiap citra diproses melalui *encoder* yang telah di-*fine-tune* untuk menghasilkan vektor *embedding*, yang kemudian disimpan dalam sebuah galeri vektor lokal (*local vector gallery*) beserta metadata produk (nama, kategori). Pendekatan ini menggeser beban pengenalan dari *pelatihan ulang model* menjadi *pencarian tetangga terdekat* (*nearest-neighbor search*) terhadap galeri yang dapat diperbarui kapan saja oleh pengguna, tanpa memerlukan proses pelatihan ulang atau ketersediaan dataset produk lokal berskala besar.
+
+## 3.2 Alur Pengembangan Model (per Fitur)
+
+Pengembangan model dilakukan secara modular, mengikuti tiga komponen fungsional utama:
+
+1. **Fitur Deteksi Produk**: fine-tuning YOLOv8 pada SKU-110K menggunakan GPU Kaggle, dengan evaluasi menggunakan metrik precision, recall, dan mAP@0.5 pada subset validasi. Target keluaran berupa bounding box kandidat produk per citra input.
+2. **Fitur Pengenalan Identitas Produk**: fine-tuning encoder visual pada RPC menggunakan metric learning, dievaluasi melalui akurasi *top-1 retrieval* pada set validasi tersisih (*held-out*) yang tidak digunakan dalam pembentukan galeri.
+3. **Fitur Manajemen Katalog Lokal**: implementasi pipeline onboarding (foto → embedding → penyimpanan vektor) dan pipeline pencarian (query embedding → cosine similarity → threshold keputusan "dikenali" / "tidak dikenali").
+
+Setiap fitur dikembangkan dan diuji secara independen sebelum diintegrasikan ke dalam satu alur inferensi tunggal, guna memastikan setiap komponen dapat dievaluasi dan didiagnosis kegagalannya secara terpisah.
+
+## 3.3 Alur Integrasi Model ke Environment Kode
+
+Model yang telah dilatih di lingkungan Kaggle (artefak bobot `.pt` untuk detektor dan `.pt`/`.safetensors` untuk encoder) diekspor dan dimuat secara statis ke dalam layanan *backend* berbasis FastAPI. Backend mengekspos satu *endpoint* sinkron (`POST /recognize`) yang menerima citra masukan, menjalankan pipeline deteksi → *cropping* → embedding → pencarian galeri secara berurutan dalam satu siklus permintaan-tanggapan, tanpa proses asinkron atau antrean latar belakang, sesuai batasan MVP kompetisi. Antarmuka pengguna dibangun dengan Streamlit yang berkomunikasi dengan backend melalui permintaan HTTP tunggal, menampilkan hasil dalam bentuk tabel produk terdeteksi beserta tingkat keyakinan (*confidence score*). Seluruh layanan (backend, frontend, dan penyimpanan galeri lokal) dijalankan melalui `docker-compose`, memastikan sistem dapat direproduksi secara lokal tanpa ketergantungan pada infrastruktur cloud, sejalan dengan prinsip *local-first* yang disyaratkan pada tahap penyisihan.

@@ -1,0 +1,29 @@
+services:
+  backend:
+    build: ./backend
+    ports:
+      - "8000:8000"
+    environment:
+      - DETECTOR_WEIGHTS_PATH=/models/detector.pt
+      - ENCODER_WEIGHTS_PATH=/models/encoder
+      - CATALOG_DIR=/data/catalog
+      - SIMILARITY_THRESHOLD=0.75
+      - DETECTOR_CONF_THRESHOLD=0.35
+    volumes:
+      - ./models:/models:ro
+      - ./data/catalog:/data/catalog
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  frontend:
+    build: ./frontend
+    ports:
+      - "8501:8501"
+    environment:
+      - API_URL=http://backend:8000
+    depends_on:
+      backend:
+        condition: service_healthy

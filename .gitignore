@@ -1,0 +1,72 @@
+# ==========================================
+# 1. Environment & Python Cache
+# ==========================================
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+env/
+venv/
+.venv/
+ENV/
+.env
+.env.*
+
+# ==========================================
+# 2. Model Weights & Local Datasets (Large Artifacts)
+# ==========================================
+# Model checkpoints (diunduh terpisah sesuai panduan README)
+models/*.pt
+models/*.onnx
+models/*.engine
+models/encoder/
+!models/README.md
+
+# Data katalog lokal warung (per-store runtime storage)
+data/catalog/*.npy
+data/catalog/*.json
+data/catalog/*.jpg
+data/catalog/*.png
+!data/catalog/README.md
+
+# Output runs YOLO/Training
+runs/
+*.log
+
+# ==========================================
+# 3. Agent, Memory & Claude Code Context
+# ==========================================
+# Direktori memory/scratchpad lokal
+.remember/
+
+# Claude agent settings & caches (kecuali direktori skills tim)
+.claude/*
+!.claude/skills/
+!.claude/skills/**
+CLAUDE.md
+
+# ==========================================
+# 4. Notebooks & Temporary Scratchpads
+# ==========================================
+.ipynb_checkpoints/
+*-checkpoint.ipynb
+notebooks/image.png
+
+# ==========================================
+# 5. Dokumen Internal & Referensi Eksternal
+# ==========================================
+# Abaikan file laporan pihak ketiga atau format docx/pdf referensi
+docs/*.pdf
+docs/*.docx
+!docs/README.md
+!docs/METODOLOGI.md
+
+# ==========================================
+# 6. OS & IDE System Files
+# ==========================================
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.sublime-workspace
