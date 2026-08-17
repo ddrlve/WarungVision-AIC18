@@ -7,10 +7,27 @@ services:
       - DETECTOR_WEIGHTS_PATH=/models/detector.pt
       - ENCODER_WEIGHTS_PATH=/models/encoder
       - CATALOG_DIR=/data/catalog
-      - SIMILARITY_THRESHOLD=0.75
-      - DETECTOR_CONF_THRESHOLD=0.35
+      # Derived from a real onboarded product tested against a real shelf
+      # photo (Indomie Ayam Bawang, 2026-08-17), not a guess. True-match
+      # similarity ranged 0.31-0.54; different-flavor-same-brand similarity
+      # ranged 0.37-0.60, the two overlap, so no threshold here is clean.
+      # 0.48 leans toward fewer false accepts (wrong flavor recognized as
+      # the onboarded one) at the cost of some false rejects (real match
+      # shown as "belum dikenal"). Revisit once more products are onboarded.
+      - SIMILARITY_THRESHOLD=0.48
+      # 0.35 missed an entire product column on a real shelf photo (packets
+      # detected at conf as low as 0.05-0.25 that 0.35 discarded entirely).
+      # 0.2 catches those while still discarding the weakest, noisiest boxes.
+      - DETECTOR_CONF_THRESHOLD=0.2
+      # Hugging Face Hub repo holding detector.pt + encoder/, fetched into
+      # ./models automatically on first `docker compose up` if that folder
+      # is empty. See models/README.md.
+      - HF_REPO_ID=ddrlvee/WarungVisionWeights
     volumes:
-      - ./models:/models:ro
+      # Not :ro anymore: entrypoint.sh writes the downloaded weights here on
+      # first run. Safe either way, host-side ./models stays untouched once
+      # populated (manually or by the auto-download), see entrypoint.sh.
+      - ./models:/models
       - ./data/catalog:/data/catalog
     healthcheck:
       test: ["CMD", "curl", "-f", "http://localhost:8000/health"]

@@ -16,25 +16,25 @@ after a single onboarding photo. See `docs/METODOLOGI.md` for full methodology d
 
 ## Running locally
 
-Prerequisites: Docker and Docker Compose installed.
+Prerequisites: Docker, Docker Compose, and an internet connection (used once to pull the
+trained model weights from Hugging Face Hub).
 
-1. Download the model weights trained on Kaggle:
-   - `detector.pt` -> place at `models/detector.pt`
-   - `encoder/` folder (encoder config + weights) -> place at `models/encoder/`
-
-   _(Model weights download link: [FILL IN BEFORE SUBMISSION])_
-
-2. Run:
+1. Run:
 
    ```bash
    docker compose up --build
    ```
 
-3. Open:
+   On first run, the backend container downloads `detector.pt` and the `encoder/` checkpoint
+   from the Hugging Face Hub repo named by `HF_REPO_ID` in `docker-compose.yml`, no manual
+   download or file placement needed. See `models/README.md` for how this works, and for the
+   manual placement option if you'd rather not rely on the auto-download.
+
+2. Open:
    - Frontend (Streamlit): http://localhost:8501
    - Backend API docs: http://localhost:8000/docs
 
-4. Usage flow:
+3. Usage flow:
    - "Daftarkan Produk Baru" tab -> photograph one product -> name it -> register it to the catalog.
    - "Pindai Produk" tab -> upload a shelf/product photo -> view the result table.
 
@@ -43,7 +43,7 @@ Prerequisites: Docker and Docker Compose installed.
 ```
 backend/    FastAPI service, synchronous core inference
 frontend/   Streamlit, minimal UI
-models/     model weights (not committed to git, see .gitignore; download separately)
+models/     model weights (not committed to git, see .gitignore; auto-downloaded on first run)
 data/       local catalog gallery (persisted volume, per-store runtime state)
 docs/       methodology docs and competition reference material
 notebooks/  Kaggle training notebooks (reference only, not run by docker-compose)
