@@ -35,12 +35,12 @@ runs/
 *.log
 
 # ==========================================
-# 3. Agent, Memory & Claude Code Context
+# 3. Agent, Memory, Code Context
 # ==========================================
 # Direktori memory/scratchpad lokal
 .remember/
 
-# Claude agent settings & caches (kecuali direktori skills tim)
+# Claude agent settings & caches
 .claude/*
 .claude/skills/
 .claude/skills/**
