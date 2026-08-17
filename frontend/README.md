@@ -15,6 +15,8 @@ requirements.txt
 
 Upload/take a photo of a shelf or product, send it to the backend's `POST /recognize`,
 display the result as a table: product name, confidence, recognized/unrecognized status.
+Request timeout is 180s (not the `requests` default), a crowded shelf photo can produce
+50-150+ detections, and even batched, CPU inference for all of them can take a while.
 
 ## "Daftarkan Produk Baru" tab (register a new product)
 

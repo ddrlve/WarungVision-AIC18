@@ -5,10 +5,10 @@ Category: Smart Commerce, AIC COMPFEST 18.
 
 ## Architecture
 
-Product detection (YOLOv8, fine-tuned on SKU-110K) -> crop -> embedding (encoder fine-tuned
-on RPC) -> nearest-neighbor search against the store's own local vector catalog.
-A new product only needs to be registered through one photo (`POST /onboard`), no retraining
-required.
+Product detection (YOLOv8, fine-tuned on SKU-110K) -> crop -> embedding (DINOv2-Small,
+fine-tuned on RPC via metric learning) -> nearest-neighbor search against the store's own
+local vector catalog. A new product only needs to be registered through one photo
+(`POST /onboard`), no retraining required.
 
 This is a **Detection + Embedding Retrieval** system, not a closed-set classifier: the model
 never predicts from a fixed list of product classes, so a brand-new product can be recognized
