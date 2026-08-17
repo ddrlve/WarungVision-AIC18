@@ -16,7 +16,7 @@ ENV/
 # ==========================================
 # 2. Model Weights & Local Datasets (Large Artifacts)
 # ==========================================
-# Model checkpoints (diunduh terpisah sesuai panduan README)
+# Model checkpoints
 models/*.pt
 models/*.onnx
 models/*.engine
@@ -56,7 +56,6 @@ notebooks/image.png
 # ==========================================
 # 5. Dokumen Internal & Referensi Eksternal
 # ==========================================
-# Abaikan file laporan pihak ketiga atau format docx/pdf referensi
 docs/*.pdf
 docs/*.docx
 !docs/README.md
