@@ -29,7 +29,9 @@ with tab_recognize:
         if st.button("Pindai", type="primary"):
             with st.spinner("Memproses..."):
                 files = {"file": (photo.name, photo.getvalue(), photo.type)}
-                response = requests.post(f"{API_URL}/recognize", files=files, timeout=60)
+                # A crowded shelf photo can hold many detections; even
+                # batched, CPU inference for all of them can take a while.
+                response = requests.post(f"{API_URL}/recognize", files=files, timeout=180)
 
             if response.ok:
                 data = response.json()

@@ -24,11 +24,28 @@ class ProductEmbedder:
 
     @torch.no_grad()
     def embed(self, crop: Image.Image) -> np.ndarray:
-        inputs = self.processor(images=crop, return_tensors="pt").to(DEVICE)
-        outputs = self.model(**inputs)
-        vec = outputs.pooler_output.squeeze(0).cpu().numpy()
-        vec = vec / (np.linalg.norm(vec) + 1e-8)  # L2-normalize for cosine sim
-        return vec
+        return self.embed_batch([crop])[0]
+
+    @torch.no_grad()
+    def embed_batch(self, crops: list[Image.Image], batch_size: int = 32) -> np.ndarray:
+        """Embed many crops in chunks of batch_size (one forward pass per
+        chunk) instead of one forward pass per crop. A single /recognize
+        photo of a warung shelf can hold dozens of detections; embedding
+        them one at a time on CPU was slow enough to blow past typical HTTP
+        client timeouts (60s in the Streamlit frontend).
+        """
+        if not crops:
+            return np.zeros((0, self.model.config.hidden_size), dtype=np.float32)
+
+        vectors = []
+        for start in range(0, len(crops), batch_size):
+            chunk = crops[start:start + batch_size]
+            inputs = self.processor(images=chunk, return_tensors="pt").to(DEVICE)
+            outputs = self.model(**inputs)
+            chunk_vecs = outputs.pooler_output.cpu().numpy()
+            norms = np.linalg.norm(chunk_vecs, axis=1, keepdims=True) + 1e-8
+            vectors.append(chunk_vecs / norms)  # L2-normalize for cosine sim
+        return np.concatenate(vectors, axis=0).astype(np.float32)
 
 
 _embedder_instance: ProductEmbedder | None = None

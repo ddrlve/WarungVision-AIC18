@@ -28,7 +28,13 @@ class CatalogGallery:
     def _load_vectors(self) -> np.ndarray:
         if os.path.exists(_VECTORS_PATH):
             return np.load(_VECTORS_PATH)
-        return np.zeros((0, 512), dtype=np.float32)
+        # Column count here never actually matters: add() replaces this
+        # placeholder wholesale on the first insert (shape[0] == 0 branch),
+        # and search() returns early on an empty gallery before touching it.
+        # Kept at the current encoder's real output size (DINOv2-Small,
+        # models/encoder/config.json: hidden_size 384) so nothing here
+        # implies a stale CLIP-sized (512) embedding if someone reads it.
+        return np.zeros((0, 384), dtype=np.float32)
 
     def _load_meta(self) -> list[str]:
         if os.path.exists(_META_PATH):
