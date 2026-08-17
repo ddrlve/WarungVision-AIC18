@@ -5,18 +5,12 @@ Methodology documentation and AIC COMPFEST 18 competition reference material.
 ## Contents
 
 ```
-METODOLOGI.md                          dataset strategy, model development flow, code
-                                        integration flow (tracked in git)
-[AIC] AI Innovation Challenge.pdf      competition rulebook (local reference only, not
-                                        tracked in git, see .gitignore)
-Laporan_Timnya Olip - Lisa Olivia.pdf  unrelated academic paper (retail CCTV behavior
-                                        analysis) that happens to sit in this folder;
-                                        not an AIC submission template, local reference
-                                        only, not tracked in git
-Proposal_AIC_COMPFEST.docx             qualifying-round proposal, editable source
-                                        (local working file, not tracked in git)
-Proposal_AIC_COMPFEST.pdf              qualifying-round proposal, submission-ready export
-                                        (local working file, not tracked in git)
+METODOLOGI.md                          dataset strategy, model development flow, code integration flow (tracked in git)
+[AIC] AI Innovation Challenge.pdf      competition rulebook (local reference only, not tracked in git, see .gitignore)
+Laporan_Timnya Olip - Lisa Olivia.pdf  unrelated academic paper (retail CCTV behavior analysis) that happens to sit in this folder;
+                                        not an AIC submission template, local reference only, not tracked in git
+Proposal_AIC_COMPFEST.docx             qualifying-round proposal, editable source (local working file, not tracked in git)
+Proposal_AIC_COMPFEST.pdf              qualifying-round proposal, submission-ready export (local working file, not tracked in git)
 ```
 
 `METODOLOGI.md` is the primary reference for why the WarungVision pipeline is shaped as
