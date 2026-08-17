@@ -43,6 +43,12 @@ Trained on Kaggle (see `notebooks/`), hosted on Hugging Face Hub, not committed 
 | Encoder | DINOv2-Small (Meta AI) | [huggingface.co/facebook/dinov2-small](https://huggingface.co/facebook/dinov2-small) · [github.com/facebookresearch/dinov2](https://github.com/facebookresearch/dinov2) |
 | Encoder training data | RPC - Retail Product Checkout Dataset (Wei et al., *RPC: A Large-Scale Retail Product Checkout Dataset*) | Paper: [arxiv.org/abs/1901.07249](https://arxiv.org/abs/1901.07249) · Kaggle: [kaggle.com/datasets/diyer22/retail-product-checkout-dataset](https://www.kaggle.com/datasets/diyer22/retail-product-checkout-dataset) |
 
+Kaggle notebooks actually run to produce the weights linked above (source for `notebooks/`,
+kept in sync with the `.ipynb` files in this repo):
+
+- Detector: [kaggle.com/code/dianlestari187/sku-detector](https://www.kaggle.com/code/dianlestari187/sku-detector)
+- Encoder: [kaggle.com/code/dianlestari187/encoder-embedding](https://www.kaggle.com/code/dianlestari187/encoder-embedding)
+
 Full methodology and dataset rationale (why two separate datasets, why metric learning instead
 of closed-set classification): `docs/METODOLOGI.md`.
 
