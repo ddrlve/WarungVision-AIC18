@@ -46,6 +46,11 @@ runs/
 .claude/skills/**
 CLAUDE.md
 
+# Superpowers skill planning artifacts (specs/plans written by Claude during
+# feature planning, not part of the product or the graded submission)
+docs/superpowers/
+.superpowers/
+
 # ==========================================
 # 4. Notebooks & Temporary Scratchpads
 # ==========================================
