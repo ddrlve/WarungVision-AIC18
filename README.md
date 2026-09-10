@@ -113,5 +113,5 @@ Each top-level folder has its own `README.md` with more detail on its contents.
 
 ## MVP scope (per the AIC COMPFEST 18 rulebook)
 
-This repo deliberately excludes analytics dashboards, authentication, background jobs, and
+This repository deliberately excludes analytics dashboards, authentication, background jobs, and
 automatic model tuning. All of that is out of scope for the qualifying-round MVP.
